@@ -1,0 +1,8 @@
+{
+  "recommendations": [
+    "qwtel.sqlite-viewer",
+    "humao.rest-client",
+    "esbenp.prettier-vscode",
+    "dbaeumer.vscode-eslint"
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "name": "mihmas-coffee",
+  "version": "1.0.0",
+  "description": "Mihmas Coffee Roasters – coffee shop website with order-ahead pickup, table booking and admin panel (Node.js/Express + built-in SQLite)",
+  "main": "server/index.js",
+  "private": true,
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js",
+    "seed": "node scripts/seed.js",
+    "seed:reset": "node scripts/seed.js --reset",
+    "check": "node scripts/smoke-test.js",
+    "photos": "node scripts/fetch-photos.js"
+  },
+  "engines": {
+    "node": ">=22.13"
+  },
+  "dependencies": {
+    "cookie-parser": "1.4.7",
+    "dotenv": "16.6.1",
+    "express": "4.22.3",
+    "express-rate-limit": "7.5.1",
+    "helmet": "8.1.0",
+    "multer": "2.5.0"
+  }
+}

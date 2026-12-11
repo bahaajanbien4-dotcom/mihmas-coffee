@@ -1,0 +1,992 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mihmas Coffee Roasters</title>
+<meta name="description" content="Specialty coffee roasted in Riyadh. Order ahead for pickup, buy fresh beans, or book a table in Riyadh, Jeddah and Khobar.">
+<meta name="theme-color" content="#2B1A12">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232B1A12'/%3E%3Cpath d='M14 30h30v4a15 15 0 0 1-30 0z' fill='%23D9962B'/%3E%3Cpath d='M44 32h8' stroke='%23D9962B' stroke-width='4' stroke-linecap='round'/%3E%3Ccircle cx='24' cy='22' r='3' fill='%23F6EFE6'/%3E%3Ccircle cx='33' cy='19' r='3' fill='%23F6EFE6'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Manrope:wght@400;500;700&family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* =====================================================================
+   THEME — change colours and fonts here
+   ===================================================================== */
+:root{
+  --bg:#F6EFE6; --paper:#FFFBF5; --ink:#2B1A12; --muted:#7A6558; --line:#E6D9CB;
+  --roast:#6B3A22; --saffron:#D9962B; --saffron-ink:#8A5A0E; --leaf:#4E7A45; --red:#B3412E;
+  --radius:18px; --shadow:0 1px 2px rgba(43,26,18,.06),0 8px 24px rgba(43,26,18,.08);
+  --display:'Fraunces',Georgia,serif; --body:'Manrope',system-ui,-apple-system,'Segoe UI',sans-serif;
+}
+html[lang=ar]{ --display:'IBM Plex Sans Arabic',Tahoma,sans-serif; --body:'IBM Plex Sans Arabic',Tahoma,sans-serif }
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--body);-webkit-font-smoothing:antialiased}
+img{max-width:100%;display:block}
+a{color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
+h1,h2,h3{font-family:var(--display);line-height:1.15;margin:0 0 .4em;font-weight:700;letter-spacing:-.01em}
+html[lang=ar] h1,html[lang=ar] h2,html[lang=ar] h3{letter-spacing:0;line-height:1.35}
+h1{font-size:clamp(2.2rem,5vw,3.8rem)} h2{font-size:clamp(1.6rem,3vw,2.3rem)} h3{font-size:1.15rem}
+p{margin:0 0 1em}
+.wrap{width:min(1180px,100% - 40px);margin-inline:auto}
+.muted{color:var(--muted)} .small{font-size:.875rem}
+.eyebrow{font-size:.78rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--saffron-ink)}
+html[lang=ar] .eyebrow{letter-spacing:0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+:focus-visible{outline:3px solid var(--saffron);outline-offset:2px}
+
+/* Buttons & form controls */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:999px;padding:12px 22px;font-weight:700;cursor:pointer;text-decoration:none;background:var(--ink);color:var(--paper);transition:transform .15s,background .15s}
+.btn:hover{background:var(--roast)} .btn:active{transform:scale(.98)}
+.btn.alt{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}
+.btn.alt:hover{background:var(--ink);color:var(--paper)}
+.btn.gold{background:var(--saffron);color:var(--ink)} .btn.gold:hover{background:#E6A63D}
+.btn.sm{padding:8px 14px;font-size:.9rem} .btn.block{width:100%}
+.btn[disabled]{opacity:.45;cursor:not-allowed;transform:none}
+.icon-btn{width:40px;height:40px;border-radius:50%;border:0;background:transparent;cursor:pointer;display:grid;place-items:center}
+.icon-btn:hover{background:rgba(43,26,18,.07)}
+label.f{display:grid;gap:6px;font-weight:600;font-size:.92rem}
+.input,select.input,textarea.input{width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--paper);font-weight:500}
+.input:focus{border-color:var(--roast);outline:none}
+textarea.input{min-height:90px;resize:vertical}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.err{color:var(--red);font-weight:600;font-size:.92rem;min-height:1.2em}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-size:.78rem;font-weight:700;background:rgba(43,26,18,.07)}
+.chip.sig{background:#F4E2BF;color:var(--saffron-ink)} .chip.new{background:#DCEBD6;color:var(--leaf)}
+.chip.open{background:#DCEBD6;color:var(--leaf)} .chip.closed{background:#F3DAD4;color:var(--red)}
+.dot{width:8px;height:8px;border-radius:50%;background:currentColor}
+
+/* Header */
+header.top{position:sticky;top:0;z-index:40;background:rgba(246,239,230,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:18px;height:68px}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;font-family:var(--display);font-weight:700;font-size:1.2rem}
+.logo svg{flex:none}
+nav.main{display:flex;gap:4px;margin-inline-start:auto}
+nav.main a{padding:8px 14px;border-radius:999px;text-decoration:none;font-weight:600}
+nav.main a:hover,nav.main a[aria-current=page]{background:rgba(43,26,18,.07)}
+.lang{font-weight:700;border:1.5px solid var(--line);border-radius:999px;padding:6px 12px;background:none;cursor:pointer}
+.cart-btn{position:relative}
+.badge{position:absolute;top:-2px;inset-inline-end:-2px;min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:var(--saffron);color:var(--ink);font-size:.72rem;font-weight:800;display:grid;place-items:center}
+.badge[hidden]{display:none}
+.menu-toggle{display:none}
+@media (max-width:860px){
+  nav.main{position:fixed;inset:68px 0 auto;flex-direction:column;background:var(--bg);padding:12px 20px 20px;border-bottom:1px solid var(--line);display:none}
+  nav.main.open{display:flex}
+  .menu-toggle{display:grid;margin-inline-start:auto}
+  .lang{margin-inline-start:0}
+}
+
+/* Active order strip */
+.track-strip{background:var(--ink);color:var(--paper)}
+.track-strip .wrap{display:flex;align-items:center;gap:12px;min-height:46px;font-size:.92rem;flex-wrap:wrap;padding-block:6px}
+.track-strip a{color:var(--saffron);font-weight:700}
+
+/* Views */
+.view[hidden]{display:none}
+section.band{padding:72px 0}
+.band.dark{background:var(--ink);color:var(--bg)} .band.dark .muted{color:#C9B6A6}
+.band.paper{background:var(--paper)}
+.head-row{display:flex;align-items:end;justify-content:space-between;gap:20px;margin-bottom:28px;flex-wrap:wrap}
+.head-row h2{margin:0}
+
+/* Hero */
+.hero{padding:56px 0 40px;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:1.05fr 1fr;gap:40px;align-items:center}
+.hero p.lead{font-size:1.15rem;color:var(--muted);max-width:34ch}
+.hero .actions{display:flex;gap:12px;flex-wrap:wrap;margin:24px 0}
+.hero-art{position:relative;aspect-ratio:1/1;border-radius:50%;background:radial-gradient(circle at 50% 45%,#F2D9AE 0,#EBCB97 45%,transparent 46%)}
+.hero-art .a{position:absolute;filter:drop-shadow(0 16px 24px rgba(43,26,18,.18))}
+.hero-art .a1{width:58%;inset-inline-start:20%;top:16%}
+.hero-art .a2{width:34%;inset-inline-start:-2%;bottom:6%;transform:rotate(-8deg)}
+.hero-art .a3{width:32%;inset-inline-end:-2%;bottom:10%;transform:rotate(7deg)}
+.branch-pills{display:flex;gap:8px;flex-wrap:wrap}
+@media (max-width:860px){.hero .wrap{grid-template-columns:1fr}.hero-art{max-width:420px;margin-inline:auto;width:100%}}
+
+/* Steps */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;counter-reset:s}
+.step{background:rgba(255,255,255,.04);border:1px solid rgba(246,239,230,.14);border-radius:var(--radius);padding:24px}
+.step::before{counter-increment:s;content:counter(s);display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--saffron);color:var(--ink);font-weight:800;margin-bottom:14px}
+@media (max-width:760px){.steps{grid-template-columns:1fr}}
+
+/* Menu */
+.menu-bar{position:sticky;top:68px;z-index:20;background:var(--bg);padding:12px 0;border-bottom:1px solid var(--line)}
+.menu-bar .wrap{display:flex;gap:12px;align-items:center}
+.cats{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;flex:1}
+.cats::-webkit-scrollbar{display:none}
+.cats button{white-space:nowrap;border:1.5px solid var(--line);background:var(--paper);border-radius:999px;padding:8px 14px;font-weight:600;cursor:pointer}
+.cats button[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.search{max-width:220px}
+.cat-title{margin:36px 0 14px;display:flex;align-items:baseline;gap:12px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px}
+.card{background:var(--paper);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;display:flex;flex-direction:column;cursor:pointer;transition:transform .2s;border:0;padding:0;text-align:start}
+.card:hover{transform:translateY(-3px)}
+.card .pic{aspect-ratio:4/3;display:grid;place-items:center;position:relative;overflow:hidden}
+.card .pic img{width:100%;height:100%;object-fit:cover}
+.card .pic svg{width:72%;height:auto}
+.card .tags{position:absolute;top:10px;inset-inline-start:10px;display:flex;gap:6px}
+.card .body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:6px;flex:1}
+.card h3{margin:0;font-size:1.05rem}
+.card .desc{font-size:.88rem;color:var(--muted);margin:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card .nutri{font-size:.78rem;color:var(--muted)}
+.card .foot{display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:8px}
+.price{font-weight:800}
+.add{width:38px;height:38px;border-radius:50%;background:var(--ink);color:var(--paper);display:grid;place-items:center;font-size:1.4rem;line-height:1}
+.card.out{cursor:default;opacity:.62} .card.out:hover{transform:none}
+.soldout{font-size:.8rem;font-weight:700;color:var(--red)}
+.empty{padding:40px;text-align:center;color:var(--muted)}
+@media (max-width:560px){
+  .cards{grid-template-columns:1fr 1fr;gap:12px}
+  .card .desc{display:none} .card .body{padding:10px 12px 12px} .card h3{font-size:.95rem}
+  .add{width:32px;height:32px}
+  .search{max-width:120px;padding:10px}
+  .beans{grid-template-columns:1fr 1fr}
+  section.band{padding:52px 0}
+}
+
+/* Dialogs & drawer */
+dialog{border:0;border-radius:24px;padding:0;background:var(--paper);color:var(--ink);box-shadow:0 30px 80px rgba(0,0,0,.3);width:min(520px,100% - 24px);max-height:calc(100dvh - 24px)}
+dialog::backdrop{background:rgba(43,26,18,.45);backdrop-filter:blur(2px)}
+.dlg-pic{height:clamp(150px,26vh,230px);flex:none;display:grid;place-items:center;position:relative;overflow:hidden}
+.dlg-pic svg{height:88%;width:auto} .dlg-pic img{width:100%;height:100%;object-fit:cover}
+.dlg-close{position:absolute;top:10px;inset-inline-end:10px;background:var(--paper)}
+.dlg-body{padding:20px 22px;display:grid;gap:16px;overflow:auto;min-height:0;flex:1}
+fieldset{border:0;padding:0;margin:0;display:grid;gap:8px}
+legend{font-weight:700;margin-bottom:8px}
+.opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+.opt{position:relative}
+.opt input{position:absolute;opacity:0;inset:0}
+.opt span{display:flex;justify-content:space-between;gap:6px;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;font-size:.9rem;font-weight:600;cursor:pointer;height:100%}
+.opt span small{color:var(--muted);font-weight:600;white-space:nowrap}
+.opt input:checked+span{border-color:var(--ink);background:#F3E9DD}
+.opt input:focus-visible+span{outline:3px solid var(--saffron)}
+.qty{display:inline-flex;align-items:center;border:1.5px solid var(--line);border-radius:999px}
+.qty button{width:38px;height:38px;border:0;background:none;font-size:1.2rem;cursor:pointer;border-radius:50%}
+.qty output{min-width:28px;text-align:center;font-weight:800}
+.dlg-foot{display:flex;gap:12px;align-items:center;padding:16px 22px;border-top:1px solid var(--line);background:var(--paper);position:sticky;bottom:0}
+.dlg-foot .btn{flex:1}
+.nutri-live{font-size:.85rem;color:var(--muted)}
+
+dialog.drawer{margin:0;margin-inline-start:auto;height:100dvh;max-height:100dvh;width:min(440px,100%);border-radius:0;display:none;flex-direction:column}
+dialog.drawer[open]{display:flex}
+.drawer-head{display:flex;align-items:center;justify-content:space-between;padding:18px 20px;border-bottom:1px solid var(--line)}
+.drawer-head h2{margin:0;font-size:1.4rem}
+.drawer-body{flex:1;overflow:auto;padding:8px 20px}
+.line{display:grid;grid-template-columns:56px 1fr auto;gap:12px;padding:14px 0;border-bottom:1px solid var(--line);align-items:center}
+.line .thumb{width:56px;height:56px;border-radius:14px;display:grid;place-items:center;overflow:hidden}
+.line .thumb svg{width:80%} .line .thumb img{width:100%;height:100%;object-fit:cover}
+.line h4{margin:0;font-size:.98rem}
+.line .o{font-size:.8rem;color:var(--muted)}
+.line .r{display:grid;justify-items:end;gap:6px}
+.line .qty button{width:30px;height:30px}
+.totals{display:grid;gap:6px;padding:16px 20px;border-top:1px solid var(--line)}
+.totals div{display:flex;justify-content:space-between}
+.totals .grand{font-size:1.15rem;font-weight:800}
+
+/* Checkout */
+.checkout{display:grid;grid-template-columns:1.2fr .8fr;gap:28px;align-items:start}
+.panel{background:var(--paper);border-radius:var(--radius);box-shadow:var(--shadow);padding:24px}
+.panel h2{font-size:1.4rem}
+.summary .line{grid-template-columns:44px 1fr auto}
+.summary .line .thumb{width:44px;height:44px;border-radius:10px}
+.pickup-choice{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media (max-width:860px){.checkout{grid-template-columns:1fr}.grid2{grid-template-columns:1fr}}
+
+/* Tracking */
+.tracker{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:28px 0}
+.tstep{text-align:center;font-size:.85rem;font-weight:700;color:var(--muted);position:relative;padding-top:46px}
+.tstep::before{content:'';position:absolute;top:0;inset-inline-start:50%;translate:-50%;width:36px;height:36px;border-radius:50%;background:var(--line)}
+html[dir=rtl] .tstep::before{translate:50%}
+.tstep::after{content:'';position:absolute;top:17px;inset-inline-start:calc(50% + 22px);width:calc(100% - 44px);height:3px;background:var(--line);border-radius:2px}
+.tstep:last-child::after{display:none}
+.tstep.done{color:var(--ink)} .tstep.done::before{background:var(--leaf)} .tstep.done::after{background:var(--leaf)}
+.tstep.now{color:var(--ink)} .tstep.now::before{background:var(--saffron);box-shadow:0 0 0 6px rgba(217,150,43,.25);animation:pulse 1.6s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 10px rgba(217,150,43,.08)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.big-ref{font-family:var(--display);font-size:3rem;font-weight:700;letter-spacing:.02em}
+.status-msg{font-size:1.25rem;font-weight:700}
+
+/* Book & visit */
+.seg{display:inline-flex;background:rgba(43,26,18,.07);border-radius:999px;padding:4px;margin-bottom:18px}
+.seg button{border:0;background:none;padding:8px 18px;border-radius:999px;font-weight:700;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--paper);box-shadow:var(--shadow)}
+.branches{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px}
+.branch{background:var(--paper);border-radius:var(--radius);box-shadow:var(--shadow);padding:22px;display:flex;flex-direction:column;gap:10px}
+.band.dark .branch{color:var(--ink)}
+.branch h3{margin:0}
+.hours{width:100%;border-collapse:collapse;font-size:.88rem}
+.hours td{padding:4px 0;border-bottom:1px dashed var(--line)}
+.hours td:last-child{text-align:end;direction:ltr}
+.hours tr.today td{font-weight:800}
+.credits td,.credits th{padding:10px 14px;text-align:start;border-bottom:1px solid var(--line);font-size:.9rem}
+.credits td:last-child{text-align:start;direction:inherit}
+.photo-credit{font-size:.75rem;color:var(--muted);margin:0}
+.branch .links{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto}
+
+/* Beans strip */
+.beans{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}
+
+/* Footer */
+footer{background:#21130D;color:#CDBBAA;padding:48px 0 28px;font-size:.9rem}
+footer .cols{display:grid;grid-template-columns:2fr 1fr 1fr;gap:28px}
+footer h4{color:var(--bg);margin:0 0 10px}
+footer a{color:#CDBBAA}
+footer .legal{border-top:1px solid #3A2A20;margin-top:28px;padding-top:18px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+@media (max-width:760px){footer .cols{grid-template-columns:1fr}}
+
+.toast{position:fixed;bottom:22px;inset-inline-start:50%;translate:-50% 0;background:var(--ink);color:var(--paper);padding:12px 20px;border-radius:999px;font-weight:700;z-index:100;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:opacity .2s}
+html[dir=rtl] .toast{translate:50% 0}
+.toast.show{opacity:1}
+.notice{background:#F4E2BF;border-radius:14px;padding:14px 16px;font-weight:600}
+</style>
+</head>
+<body>
+<a class="sr" href="#main">Skip to content</a>
+
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="#home" aria-label="Mihmas Coffee Roasters – home">
+      <svg width="38" height="38" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#2B1A12"/><path d="M12 30h32v4a16 16 0 0 1-32 0z" fill="#D9962B"/><path d="M44 32h10" stroke="#D9962B" stroke-width="4" stroke-linecap="round"/><ellipse cx="22" cy="23" rx="3" ry="4" fill="#F6EFE6" transform="rotate(-30 22 23)"/><ellipse cx="32" cy="20" rx="3" ry="4" fill="#F6EFE6" transform="rotate(20 32 20)"/></svg>
+      <span data-t="brand">Mihmas</span>
+    </a>
+    <nav class="main" id="nav" aria-label="Main">
+      <a href="#menu" data-t="navMenu">Menu</a>
+      <a href="#menu/beans" data-t="navBeans">Beans</a>
+      <a href="#book" data-t="navBook">Book a table</a>
+      <a href="#visit" data-t="navVisit">Visit us</a>
+    </nav>
+    <button class="icon-btn menu-toggle" id="navToggle" aria-expanded="false" aria-controls="nav"><span class="sr" data-t="menuOpen">Open menu</span>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <button class="lang" id="langBtn" lang="ar">عربي</button>
+    <button class="icon-btn cart-btn" id="cartBtn"><span class="sr" data-t="cart">Cart</span>
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l-1 13H7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>
+      <span class="badge" id="cartCount" hidden>0</span></button>
+  </div>
+</header>
+<div class="track-strip" id="trackStrip" hidden><div class="wrap" id="trackStripBody"></div></div>
+
+<main id="main">
+<!-- ============================== HOME ============================== -->
+<section class="view" data-view="home">
+  <div class="hero"><div class="wrap">
+    <div>
+      <p class="eyebrow" data-t="heroEyebrow">Specialty coffee · roasted in Riyadh</p>
+      <h1 data-t="heroTitle">Freshly roasted. Ready when you arrive.</h1>
+      <p class="lead" data-t="heroLead">Order ahead and skip the queue, take home beans roasted this week, or bring everyone for a dalla of Saudi coffee.</p>
+      <div class="actions">
+        <a class="btn gold" href="#menu" data-t="orderNow">Order for pickup</a>
+        <a class="btn alt" href="#book" data-t="bookTable">Book a table</a>
+      </div>
+      <div class="branch-pills" id="heroBranches"></div>
+    </div>
+    <div class="hero-art" id="heroArt" aria-hidden="true"></div>
+  </div></div>
+
+  <section class="band paper"><div class="wrap">
+    <div class="head-row"><div><p class="eyebrow" data-t="sigEyebrow">House favourites</p><h2 data-t="sigTitle">Our signatures</h2></div>
+      <a class="btn alt sm" href="#menu" data-t="fullMenu">Full menu</a></div>
+    <div class="cards" id="sigCards"></div>
+  </div></section>
+
+  <section class="band dark"><div class="wrap">
+    <p class="eyebrow" data-t="howEyebrow">Order ahead</p>
+    <h2 data-t="howTitle">Skip the queue in three steps</h2>
+    <div class="steps" style="margin-top:24px">
+      <div class="step"><h3 data-t="how1">Choose your drinks</h3><p class="muted" data-t="how1d">Pick size, milk and extras. Calories and caffeine are shown for every choice.</p></div>
+      <div class="step"><h3 data-t="how2">Pick a branch and time</h3><p class="muted" data-t="how2d">As soon as possible, or any time in the next 8 hours while the branch is open.</p></div>
+      <div class="step"><h3 data-t="how3">Collect and pay</h3><p class="muted" data-t="how3d">Track your order live. Pay at the counter by mada, Apple Pay, card or cash.</p></div>
+    </div>
+  </div></section>
+
+  <section class="band"><div class="wrap">
+    <div class="head-row"><div><p class="eyebrow" data-t="beansEyebrow">Take it home</p><h2 data-t="beansTitle">Beans roasted this week</h2>
+      <p class="muted" style="margin:0" data-t="beansLead">Every bag is roasted in small batches and dated. Ask us to grind it for your brewer.</p></div>
+      <a class="btn alt sm" href="#menu/beans" data-t="allBeans">All beans</a></div>
+    <div class="beans" id="beanCards"></div>
+  </div></section>
+
+  <section class="band paper"><div class="wrap">
+    <div class="head-row"><div><p class="eyebrow" data-t="visitEyebrow">Find us</p><h2 data-t="visitTitle">Three branches, one roastery</h2></div>
+      <a class="btn alt sm" href="#book" data-t="bookTable">Book a table</a></div>
+    <div class="branches" id="homeBranches"></div>
+  </div></section>
+</section>
+
+<!-- ============================== MENU ============================== -->
+<section class="view" data-view="menu" hidden>
+  <div class="menu-bar"><div class="wrap">
+    <div class="cats" id="cats" role="toolbar" aria-label="Categories"></div>
+    <input class="input search" id="search" type="search" data-tp="searchPh" placeholder="Search the menu">
+  </div></div>
+  <div class="wrap" style="padding-bottom:64px">
+    <div id="menuList"></div>
+    <p class="muted small" style="margin-top:32px" data-t="nutriNote">Calories are for the regular size with full-cream milk. Adults need on average 2,000 calories a day. Caffeine values are approximate. Ask our team about allergens.</p>
+  </div>
+</section>
+
+<!-- ============================== CHECKOUT ============================== -->
+<section class="view" data-view="checkout" hidden>
+  <div class="wrap" style="padding:40px 0 72px">
+    <h1 style="font-size:2.2rem" data-t="checkoutTitle">Checkout</h1>
+    <div class="checkout">
+      <form class="panel" id="checkoutForm" novalidate>
+        <h2 data-t="pickupTitle">Pickup details</h2>
+        <div style="display:grid;gap:14px">
+          <label class="f"><span data-t="branch">Branch</span><select class="input" id="coBranch" required></select></label>
+          <div class="f" style="display:grid;gap:6px"><span style="font-weight:600;font-size:.92rem" data-t="pickupWhen">Pickup time</span>
+            <select class="input" id="coTime" aria-label="Pickup time"></select>
+            <span class="muted small" id="coTimeHint"></span></div>
+          <div class="grid2">
+            <label class="f"><span data-t="name">Name</span><input class="input" id="coName" autocomplete="name" maxlength="60" required></label>
+            <label class="f"><span data-t="mobile">Mobile</span><input class="input" id="coMobile" type="tel" inputmode="tel" autocomplete="tel" placeholder="05XXXXXXXX" dir="ltr" maxlength="14" required></label>
+          </div>
+          <label class="f"><span data-t="orderNotes">Notes for the barista (optional)</span><textarea class="input" id="coNotes" maxlength="300" data-tp="notesPh" placeholder="e.g. extra hot, no sugar"></textarea></label>
+          <p class="notice small" data-t="payNote">You pay when you collect: mada, Apple Pay, credit card or cash.</p>
+          <p class="err" id="coErr" role="alert"></p>
+          <button class="btn gold block" id="coSubmit" type="submit" data-t="placeOrder">Place order</button>
+        </div>
+      </form>
+      <aside class="panel summary">
+        <h2 data-t="yourOrder">Your order</h2>
+        <div id="coLines"></div>
+        <div class="totals" style="padding-inline:0" id="coTotals"></div>
+        <a class="btn alt sm" href="#menu" data-t="addMore">Add more items</a>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== ORDER TRACKING ============================== -->
+<section class="view" data-view="order" hidden>
+  <div class="wrap" style="padding:48px 0 72px;max-width:760px">
+    <div class="panel" id="orderPanel"></div>
+  </div>
+</section>
+
+<!-- ============================== BOOK ============================== -->
+<section class="view" data-view="book" hidden>
+  <div class="wrap" style="padding:48px 0 72px;max-width:760px">
+    <p class="eyebrow" data-t="bookEyebrow">Reservations</p>
+    <h1 style="font-size:2.4rem" data-t="bookTitle">Book a table or a private event</h1>
+    <p class="muted" data-t="bookLead">Tables are held for 15 minutes. For birthdays, meetings and majlis gatherings of 10 guests or more, request a private event and we will call you to confirm the details.</p>
+    <form class="panel" id="bookForm" novalidate>
+      <div class="seg" role="group" aria-label="Booking type">
+        <button type="button" data-type="table" aria-pressed="true" data-t="tTable">Table</button>
+        <button type="button" data-type="event" aria-pressed="false" data-t="tEvent">Private event</button>
+      </div>
+      <div style="display:grid;gap:14px">
+        <label class="f"><span data-t="branch">Branch</span><select class="input" id="bkBranch"></select></label>
+        <div class="grid2">
+          <label class="f"><span data-t="date">Date</span><input class="input" id="bkDate" type="date" required></label>
+          <label class="f"><span data-t="time">Time</span><select class="input" id="bkTime"></select></label>
+        </div>
+        <label class="f"><span data-t="guests">Guests</span><input class="input" id="bkGuests" type="number" min="1" max="12" value="2" required></label>
+        <div class="grid2">
+          <label class="f"><span data-t="name">Name</span><input class="input" id="bkName" autocomplete="name" maxlength="60" required></label>
+          <label class="f"><span data-t="mobile">Mobile</span><input class="input" id="bkMobile" type="tel" inputmode="tel" autocomplete="tel" placeholder="05XXXXXXXX" dir="ltr" maxlength="14" required></label>
+        </div>
+        <label class="f"><span data-t="bkMsg">Anything we should know? (optional)</span><textarea class="input" id="bkMsg" maxlength="1000"></textarea></label>
+        <p class="err" id="bkErr" role="alert"></p>
+        <button class="btn gold block" type="submit" id="bkSubmit" data-t="sendBooking">Send booking request</button>
+      </div>
+    </form>
+  </div>
+</section>
+
+<!-- ============================== PHOTO CREDITS ============================== -->
+<section class="view" data-view="credits" hidden>
+  <div class="wrap" style="padding:48px 0 72px;max-width:900px">
+    <h1 style="font-size:2.2rem" data-t="credits">Photo credits</h1>
+    <p class="muted" data-t="creditsLead">Menu photos come from Wikimedia Commons and are used under the licences shown. Photos may show a similar drink or dish rather than ours.</p>
+    <div class="panel" style="padding:0;overflow-x:auto"><table class="hours credits" id="creditRows"></table></div>
+  </div>
+</section>
+
+<!-- ============================== VISIT ============================== -->
+<section class="view" data-view="visit" hidden>
+  <div class="wrap" style="padding:48px 0 72px">
+    <p class="eyebrow" data-t="visitEyebrow">Find us</p>
+    <h1 style="font-size:2.4rem" data-t="visitTitle">Three branches, one roastery</h1>
+    <div class="branches" id="visitBranches" style="margin-top:24px"></div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="cols">
+      <div><h4 data-t="brandFull">Mihmas Coffee Roasters</h4><p data-t="footAbout">A mihmas is the long-handled pan used to roast coffee over the fire in Saudi homes. We still roast in small batches, every week, in Riyadh.</p></div>
+      <div><h4 data-t="footVisit">Visit</h4><div id="footBranches"></div></div>
+      <div><h4 data-t="footContact">Contact</h4><div id="footContact"></div></div>
+    </div>
+    <div class="legal"><span id="footLegal"></span><a href="#credits" data-t="credits">Photo credits</a><span data-t="footVat">All prices are in Saudi riyals and include 15% VAT.</span></div>
+  </div>
+</footer>
+
+<!-- Item dialog -->
+<dialog id="itemDlg" aria-labelledby="itemName">
+  <form method="dialog" id="itemForm" style="display:flex;flex-direction:column;max-height:inherit">
+    <div class="dlg-pic" id="itemPic"></div>
+    <button class="icon-btn dlg-close" value="cancel" aria-label="Close"><svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <div class="dlg-body">
+      <div><h2 id="itemName" style="margin:0 0 4px;font-size:1.6rem"></h2><p class="muted" id="itemDesc" style="margin:0"></p></div>
+      <div id="itemOpts" style="display:grid;gap:16px"></div>
+      <label class="f"><span data-t="lineNote">Special request (optional)</span><input class="input" id="itemNote" maxlength="100"></label>
+      <p class="nutri-live" id="itemNutri"></p>
+      <p class="photo-credit" id="itemCredit"></p>
+    </div>
+    <div class="dlg-foot">
+      <div class="qty"><button type="button" data-q="-1" aria-label="−">−</button><output id="itemQty">1</output><button type="button" data-q="1" aria-label="+">+</button></div>
+      <button class="btn gold" value="add" id="itemAdd"></button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Cart drawer -->
+<dialog class="drawer" id="cartDlg" aria-labelledby="cartTitle">
+  <div class="drawer-head"><h2 id="cartTitle" data-t="yourOrder">Your order</h2>
+    <button class="icon-btn" id="cartClose" aria-label="Close"><svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="drawer-body" id="cartLines"></div>
+  <div class="totals" id="cartTotals"></div>
+  <div style="padding:0 20px 20px"><a class="btn gold block" href="#checkout" id="toCheckout" data-t="checkout">Checkout</a></div>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+'use strict';
+/* =====================================================================
+   Mihmas Coffee – website script
+   Data (menu, branches, prices, hours) comes from the server: /api/config and /api/menu.
+   Texts for both languages are in STR below.
+   ===================================================================== */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const store = {                                   // localStorage can be blocked (private mode) – never crash
+  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+};
+
+const STR = {
+  brand:['Mihmas','محماس'], brandFull:['Mihmas Coffee Roasters','محماس للقهوة المختصة'],
+  navMenu:['Menu','المنيو'], navBeans:['Beans','حبوب القهوة'], navBook:['Book a table','احجز طاولة'], navVisit:['Visit us','فروعنا'],
+  menuOpen:['Open menu','فتح القائمة'], cart:['Cart','السلة'],
+  heroEyebrow:['Specialty coffee · roasted in Riyadh','قهوة مختصة · محمّصة في الرياض'],
+  heroTitle:['Freshly roasted. Ready when you arrive.','محمّصة طازجة. جاهزة لما توصل.'],
+  heroLead:['Order ahead and skip the queue, take home beans roasted this week, or bring everyone for a dalla of Saudi coffee.','اطلب مسبقاً وتجاوز الطابور، خذ معك حبوباً محمّصة هذا الأسبوع، أو اجمع الأهل والأصحاب على دلة قهوة سعودية.'],
+  orderNow:['Order for pickup','اطلب واستلم'], bookTable:['Book a table','احجز طاولة'],
+  sigEyebrow:['House favourites','المفضّلة لدى ضيوفنا'], sigTitle:['Our signatures','مشروباتنا المميزة'], fullMenu:['Full menu','المنيو كامل'],
+  howEyebrow:['Order ahead','اطلب مسبقاً'], howTitle:['Skip the queue in three steps','تجاوز الطابور بثلاث خطوات'],
+  how1:['Choose your drinks','اختر مشروباتك'], how1d:['Pick size, milk and extras. Calories and caffeine are shown for every choice.','حدد الحجم ونوع الحليب والإضافات. السعرات والكافيين ظاهرة لكل اختيار.'],
+  how2:['Pick a branch and time','اختر الفرع والوقت'], how2d:['As soon as possible, or any time in the next 8 hours while the branch is open.','بأسرع وقت، أو أي وقت خلال 8 ساعات القادمة أثناء ساعات عمل الفرع.'],
+  how3:['Collect and pay','استلم وادفع'], how3d:['Track your order live. Pay at the counter by mada, Apple Pay, card or cash.','تابع طلبك مباشرة. ادفع عند الاستلام بمدى أو Apple Pay أو البطاقة أو نقداً.'],
+  beansEyebrow:['Take it home','خذها معك'], beansTitle:['Beans roasted this week','حبوب محمّصة هذا الأسبوع'],
+  beansLead:['Every bag is roasted in small batches and dated. Ask us to grind it for your brewer.','كل كيس محمّص بكميات صغيرة ومؤرخ. اطلب منا طحنه حسب أداة التحضير.'], allBeans:['All beans','كل الحبوب'],
+  visitEyebrow:['Find us','موقعنا'], visitTitle:['Three branches, one roastery','ثلاثة فروع ومحمصة واحدة'],
+  searchPh:['Search the menu','ابحث في المنيو'], all:['All','الكل'],
+  nutriNote:['Calories are for the regular size with full-cream milk. Adults need on average 2,000 calories a day. Caffeine values are approximate. Ask our team about allergens.','السعرات الحرارية للحجم العادي مع الحليب كامل الدسم. يحتاج البالغون في المتوسط إلى 2,000 سعرة حرارية يومياً. قيم الكافيين تقريبية. اسأل فريقنا عن مسببات الحساسية.'],
+  kcal:['kcal','سعرة'], caffeine:['mg caffeine','ملجم كافيين'], noCaf:['Caffeine-free','خالٍ من الكافيين'],
+  soldOut:['Sold out today','نفد اليوم'], noResults:['Nothing matches your search.','لا توجد نتائج مطابقة.'],
+  tag_signature:['Signature','مميز'], tag_new:['New','جديد'], tag_vegan:['Vegan','نباتي'], tag_iced:['Iced','بارد'], tag_seasonal:['Seasonal','موسمي'], tag_decaf:['Decaf','منزوع الكافيين'],
+  size:['Size','الحجم'], milk:['Milk','الحليب'], extras:['Extras','الإضافات'], lineNote:['Special request (optional)','طلب خاص (اختياري)'],
+  addFor:['Add · {p}','أضف · {p}'], added:['Added to your order','تمت الإضافة إلى طلبك'],
+  yourOrder:['Your order','طلبك'], emptyCart:['Your cart is empty. Start with the menu.','سلتك فارغة. ابدأ من المنيو.'], goMenu:['See the menu','تصفح المنيو'],
+  checkout:['Checkout','إتمام الطلب'], total:['Total','الإجمالي'], vatIncl:['Includes VAT (15%)','شامل ضريبة القيمة المضافة (15%)'], items:['Items','العناصر'],
+  remove:['Remove','حذف'], checkoutTitle:['Checkout','إتمام الطلب'], pickupTitle:['Pickup details','تفاصيل الاستلام'],
+  branch:['Branch','الفرع'], pickupWhen:['Pickup time','وقت الاستلام'], asap:['As soon as possible (about {m} min)','بأسرع وقت (حوالي {m} دقيقة)'],
+  name:['Name','الاسم'], mobile:['Mobile','رقم الجوال'], orderNotes:['Notes for the barista (optional)','ملاحظات للباريستا (اختياري)'], notesPh:['e.g. extra hot, no sugar','مثال: ساخن جداً، بدون سكر'],
+  payNote:['You pay when you collect: mada, Apple Pay, credit card or cash.','الدفع عند الاستلام: مدى أو Apple Pay أو البطاقة الائتمانية أو نقداً.'],
+  placeOrder:['Place order','أرسل الطلب'], sending:['Sending…','جارٍ الإرسال…'], addMore:['Add more items','أضف المزيد'],
+  open:['Open now','مفتوح الآن'], closed:['Closed now','مغلق الآن'], paused:['Not taking online orders','الطلبات الإلكترونية متوقفة'],
+  closedPick:['The branch is closed now. Choose a later pickup time.','الفرع مغلق الآن. اختر وقت استلام لاحقاً.'], noSlots:['No pickup times in the next 8 hours. Please choose another branch.','لا توجد أوقات استلام خلال 8 ساعات القادمة. اختر فرعاً آخر.'],
+  eName:['Please enter your name.','الرجاء كتابة الاسم.'], eMobile:['Enter a Saudi mobile number like 05XXXXXXXX.','اكتب رقم جوال سعودي مثل 05XXXXXXXX.'],
+  eEmpty:['Your cart is empty.','سلتك فارغة.'], eNet:['Could not reach the shop. Check your connection and try again.','تعذر الاتصال. تحقق من الإنترنت وحاول مجدداً.'],
+  eTime:['Choose a pickup time.','اختر وقت الاستلام.'],
+  orderNo:['Order number','رقم الطلب'], st_new:['Received','تم الاستلام'], st_preparing:['Preparing','قيد التحضير'], st_ready:['Ready for pickup','جاهز للاستلام'], st_completed:['Collected','تم التسليم'], st_cancelled:['Cancelled','ملغي'],
+  msg_new:['We have your order. The barista will start it shortly.','وصلنا طلبك وسيبدأ الباريستا بتحضيره قريباً.'],
+  msg_preparing:['Your order is being prepared.','طلبك قيد التحضير الآن.'],
+  msg_ready:['Your order is ready! Show this number at the counter.','طلبك جاهز! أظهر هذا الرقم عند الكاشير.'],
+  msg_completed:['Enjoy your coffee. See you again soon.','بالعافية، ونراك قريباً.'],
+  msg_cancelled:['This order was cancelled. Please contact the branch if you have questions.','تم إلغاء هذا الطلب. تواصل مع الفرع لأي استفسار.'],
+  pickupAt:['Pickup','الاستلام'], liveNote:['This page updates by itself.','هذه الصفحة تتحدث تلقائياً.'], orderNotFound:['We could not find this order.','لم نجد هذا الطلب.'],
+  activeOrder:['Order {r}: {s}','الطلب {r}: {s}'], track:['Track','تتبع'], orderAgain:['Order again','اطلب مرة أخرى'],
+  whatsapp:['WhatsApp','واتساب'], call:['Call','اتصال'], directions:['Directions','الاتجاهات'],
+  bookEyebrow:['Reservations','الحجوزات'], bookTitle:['Book a table or a private event','احجز طاولة أو مناسبة خاصة'],
+  bookLead:['Tables are held for 15 minutes. For birthdays, meetings and majlis gatherings of 10 guests or more, request a private event and we will call you to confirm the details.','نحتفظ بالطاولة 15 دقيقة. لأعياد الميلاد والاجتماعات والمجالس لعشرة ضيوف أو أكثر، اطلب مناسبة خاصة وسنتصل بك لتأكيد التفاصيل.'],
+  tTable:['Table','طاولة'], tEvent:['Private event','مناسبة خاصة'], date:['Date','التاريخ'], time:['Time','الوقت'], guests:['Guests','عدد الضيوف'],
+  bkMsg:['Anything we should know? (optional)','هل هناك ما نحتاج معرفته؟ (اختياري)'], sendBooking:['Send booking request','أرسل طلب الحجز'],
+  bkClosed:['Closed on this day','مغلق في هذا اليوم'], eDate:['Choose a date and time.','اختر التاريخ والوقت.'],
+  eGuestsT:['Tables are for 1–12 guests. For more, choose Private event.','الطاولات من 1 إلى 12 ضيفاً. للأكثر اختر مناسبة خاصة.'], eGuestsE:['Private events are for 10 guests or more.','المناسبات الخاصة لعشرة ضيوف أو أكثر.'],
+  bkDone:['Request {r} received. We will confirm by phone or WhatsApp shortly.','وصلنا طلب الحجز {r}. سنؤكد معك عبر الاتصال أو الواتساب قريباً.'],
+  footAbout:['A mihmas is the long-handled pan used to roast coffee over the fire in Saudi homes. We still roast in small batches, every week, in Riyadh.','المحماس هو الأداة ذات اليد الطويلة التي تُحمّص بها القهوة على النار في البيوت السعودية. وما زلنا نحمّص بكميات صغيرة كل أسبوع في الرياض.'],
+  footVisit:['Visit','الفروع'], footContact:['Contact','تواصل معنا'], footVat:['All prices are in Saudi riyals and include 15% VAT.','جميع الأسعار بالريال السعودي وتشمل ضريبة القيمة المضافة 15%.'],
+  cr:['CR','السجل التجاري'], vat:['VAT No.','الرقم الضريبي'], unified:['Unified number','الرقم الموحد'],
+  offline:['The menu could not be loaded. Start the server with "npm run dev" and open http://localhost:3000.','تعذر تحميل المنيو. شغّل الخادم بالأمر npm run dev وافتح http://localhost:3000.'],
+  days:[['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت']],
+  credits:['Photo credits','حقوق الصور'], creditsLead:['Menu photos come from Wikimedia Commons and are used under the licences shown. Photos may show a similar drink or dish rather than ours.','صور المنيو من ويكيميديا كومنز وتُستخدم وفق التراخيص الموضحة. قد تُظهر الصور مشروباً أو طبقاً مشابهاً وليس منتجنا نفسه.'],
+  photoBy:['Photo: {a}, {l}, via Wikimedia Commons','الصورة: {a}، {l}، عبر ويكيميديا كومنز'], noCredits:['No credited photos yet.','لا توجد صور منسوبة بعد.'],
+  item:['Item','الصنف'], photographer:['Photographer','المصوّر'], licence:['Licence','الترخيص'],
+  am:['AM','ص'], pm:['PM','م'], today:['Today','اليوم'], tomorrow:['Tomorrow','غداً'], each:['each','للواحد']
+};
+
+let LANG = store.get('mc_lang', null) || ((navigator.language || '').startsWith('ar') ? 'ar' : 'en');
+const t = (k, vars) => { const v = STR[k]; let s = v ? v[LANG === 'ar' ? 1 : 0] : k; if (vars) for (const [a, b] of Object.entries(vars)) s = s.replace('{' + a + '}', b); return s; };
+const L = o => (o ? (LANG === 'ar' ? (o.ar || o.en) : o.en) : '');
+const nm = i => (LANG === 'ar' ? i.nameAr || i.name : i.name);
+const ds = i => (LANG === 'ar' ? i.descAr || i.desc : i.desc);
+const money = h => { const v = h / 100; const s = v.toLocaleString('en-US', { minimumFractionDigits: Number.isInteger(v) ? 0 : 2, maximumFractionDigits: 2 }); return LANG === 'ar' ? `${s} ر.س` : `SAR ${s}`; };
+const num = n => Number(n).toLocaleString('en-US');
+
+let CFG = null, MENU = [], BYID = new Map();
+let CART = store.get('mc_cart', []);
+let FILTER = { cat: 'all', q: '' };
+
+/* ---------- Opening hours (same rules as server/shop-time.js) ---------- */
+const DAYS = ['sun','mon','tue','wed','thu','fri','sat'];
+const toMin = s => { const [h, m] = String(s).split(':').map(Number); return h * 60 + m; };
+const pad = n => String(n).padStart(2, '0');
+const toHHMM = m => pad(Math.floor(m / 60) % 24) + ':' + pad(m % 60);
+function shopNow() {
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: CFG.tz, year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit', weekday:'short', hourCycle:'h23' })
+    .formatToParts(new Date()).map(x => [x.type, x.value]));
+  return { dayIndex: DAYS.indexOf(p.weekday.toLowerCase().slice(0, 3)), minutes: +p.hour * 60 + +p.minute, date: `${p.year}-${p.month}-${p.day}` };
+}
+const hoursFor = (b, d) => (b.hours && (b.hours[DAYS[d]] || b.hours.all)) || null;
+function isOpenAt(b, d, m) {
+  const h = hoursFor(b, d);
+  if (h) { const o = toMin(h[0]), c = toMin(h[1]); if (o < c ? m >= o && m < c : m >= o) return true; }
+  const y = hoursFor(b, (d + 6) % 7);
+  if (y) { const o = toMin(y[0]), c = toMin(y[1]); if (c <= o && m < c) return true; }
+  return false;
+}
+const isOpenNow = b => { const n = shopNow(); return isOpenAt(b, n.dayIndex, n.minutes); };
+function fmtTime(hhmm) {
+  let [h, m] = hhmm.split(':').map(Number); const pm = h >= 12; h = h % 12 || 12;
+  return `${h}:${pad(m)} ${pm ? t('pm') : t('am')}`;
+}
+const branchName = b => `${L(b.city)} · ${L(b.name)}`;
+
+/* ---------- Drawn illustrations (no external images needed) ---------- */
+function shade(hex, amt) {                                   // lighten (+) or darken (−) a colour
+  const n = parseInt(hex.slice(1), 16); let r = n >> 16, g = (n >> 8) & 255, b = n & 255;
+  const f = v => Math.max(0, Math.min(255, Math.round(amt > 0 ? v + (255 - v) * amt : v * (1 + amt))));
+  return '#' + [f(r), f(g), f(b)].map(v => v.toString(16).padStart(2, '0')).join('');
+}
+function bgFor(item) { return shade(item.tone || '#8B5A3C', .82); }
+function art(item) {
+  const c = item.tone || '#8B5A3C', n = (item.name || '').toLowerCase(), dk = shade(c, -.35), lt = shade(c, .45);
+  const iced = (item.tags || []).includes('iced');
+  if (item.cat === 'beans') return `<svg viewBox="0 0 200 200" aria-hidden="true"><path d="M58 40h84l10 140H48z" fill="#EFE3D3" stroke="#2B1A12" stroke-width="3"/><path d="M58 40l-6 -12h96l-6 12" fill="#D9C7B1" stroke="#2B1A12" stroke-width="3"/><rect x="66" y="82" width="68" height="62" rx="6" fill="${c}"/><g fill="${lt}"><ellipse cx="88" cy="106" rx="9" ry="12" transform="rotate(-25 88 106)"/><ellipse cx="111" cy="118" rx="9" ry="12" transform="rotate(20 111 118)"/></g><path d="M86 104q4 5 0 10M109 116q-4 5 0 10" stroke="${dk}" stroke-width="2" fill="none"/><rect x="74" y="152" width="52" height="6" rx="3" fill="#2B1A12" opacity=".25"/></svg>`;
+  if (item.cat === 'bakery') {
+    if (n.includes('croissant')) return `<svg viewBox="0 0 200 200" aria-hidden="true"><ellipse cx="100" cy="150" rx="74" ry="14" fill="#2B1A12" opacity=".12"/><path d="M30 128c10-40 40-66 70-66s60 26 70 66c-14 6-28 2-34-8-8 14-28 18-36 18s-28-4-36-18c-6 10-20 14-34 8z" fill="${c}" stroke="${dk}" stroke-width="3"/><path d="M66 84l12 40M100 70v52M134 84l-12 40" stroke="${dk}" stroke-width="3" fill="none" stroke-linecap="round"/>${n.includes('pistachio') ? `<g fill="#8DA54A"><circle cx="86" cy="80" r="4"/><circle cx="104" cy="74" r="4"/><circle cx="120" cy="84" r="4"/></g>` : ''}</svg>`;
+    if (n.includes('cookie')) return `<svg viewBox="0 0 200 200" aria-hidden="true"><ellipse cx="100" cy="150" rx="66" ry="12" fill="#2B1A12" opacity=".12"/><circle cx="100" cy="100" r="58" fill="${c}" stroke="${dk}" stroke-width="3"/><g fill="${dk}"><circle cx="78" cy="84" r="7"/><circle cx="116" cy="78" r="6"/><circle cx="96" cy="112" r="8"/><circle cx="128" cy="116" r="6"/><circle cx="72" cy="122" r="5"/></g></svg>`;
+    if (n.includes('sandwich')) return `<svg viewBox="0 0 200 200" aria-hidden="true"><ellipse cx="100" cy="156" rx="76" ry="12" fill="#2B1A12" opacity=".12"/><path d="M28 126q72 -16 144 0v12q-72 14 -144 0z" fill="${c}" stroke="${dk}" stroke-width="3"/><path d="M32 118q68 -12 136 0" stroke="#6FA04A" stroke-width="10" stroke-linecap="round" fill="none"/><path d="M36 110q64 -10 128 0" stroke="#D2483A" stroke-width="8" stroke-linecap="round" fill="none"/><path d="M36 100q64 -10 128 0" stroke="#F1E2B8" stroke-width="10" stroke-linecap="round" fill="none"/><path d="M28 92q72 -50 144 0q-72 -8 -144 0z" fill="${c}" stroke="${dk}" stroke-width="3"/></svg>`;
+    return `<svg viewBox="0 0 200 200" aria-hidden="true"><ellipse cx="100" cy="156" rx="78" ry="14" fill="#2B1A12" opacity=".12"/><path d="M40 136l60 -76 60 76z" fill="${lt}" stroke="${dk}" stroke-width="3" stroke-linejoin="round"/><path d="M40 136h120v14H40z" fill="${c}" stroke="${dk}" stroke-width="3"/><path d="M100 60l60 76" stroke="${dk}" stroke-width="3"/>${n.includes('cheesecake') ? `<path d="M52 122l48 -60 48 60" fill="none" stroke="${shade(c, -.5)}" stroke-width="10" opacity=".5"/>` : ''}</svg>`;
+  }
+  if (item.cat === 'saudi') {
+    if (n.includes('dalla')) return `<svg viewBox="0 0 200 200" aria-hidden="true"><ellipse cx="100" cy="174" rx="60" ry="10" fill="#2B1A12" opacity=".12"/><path d="M76 60h48l-4 20 16 70q2 14 -14 18H78q-16 -4 -14 -18l16 -70z" fill="#D8B45A" stroke="#7A5A1A" stroke-width="3"/><path d="M84 60q16 -30 32 0" fill="#E7C977" stroke="#7A5A1A" stroke-width="3"/><circle cx="100" cy="30" r="7" fill="#E7C977" stroke="#7A5A1A" stroke-width="3"/><path d="M100 37v10" stroke="#7A5A1A" stroke-width="3"/><path d="M78 92q-30 -6 -44 -34l10 -4q14 22 36 26" fill="#D8B45A" stroke="#7A5A1A" stroke-width="3"/><path d="M134 90q22 8 22 32t-24 34" fill="none" stroke="#7A5A1A" stroke-width="6" stroke-linecap="round"/><path d="M72 120h56" stroke="#7A5A1A" stroke-width="3"/></svg>`;
+    return `<svg viewBox="0 0 200 200" aria-hidden="true"><ellipse cx="100" cy="150" rx="70" ry="13" fill="#2B1A12" opacity=".12"/><path d="M64 84h72l-10 52q-2 8 -10 8H84q-8 0 -10 -8z" fill="#FFFBF5" stroke="#2B1A12" stroke-width="3"/><path d="M68 98h64" stroke="#3E8A8A" stroke-width="5"/><ellipse cx="100" cy="84" rx="36" ry="8" fill="${c}" stroke="#2B1A12" stroke-width="3"/><g fill="#6B3A22"><ellipse cx="160" cy="132" rx="8" ry="13" transform="rotate(30 160 132)"/><ellipse cx="178" cy="124" rx="8" ry="13" transform="rotate(-10 178 124)"/></g><path d="M92 66q-6 -10 2 -20M108 66q-6 -10 2 -20" stroke="#B9A592" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`;
+  }
+  if (iced) return `<svg viewBox="0 0 200 200" aria-hidden="true"><ellipse cx="100" cy="176" rx="46" ry="8" fill="#2B1A12" opacity=".12"/><path d="M60 40h80l-10 130q-1 6 -7 6H77q-6 0 -7 -6z" fill="#FFFFFF" fill-opacity=".55" stroke="#2B1A12" stroke-width="3"/><path d="M64 80h72l-7 88q-1 5 -6 5H77q-5 0 -6 -5z" fill="${c}"/><path d="M64 80h72l-2 24q-34 8 -68 0z" fill="${lt}" opacity=".7"/><g fill="#FFFFFF" fill-opacity=".75" stroke="#FFFFFF"><rect x="76" y="64" width="22" height="22" rx="4" transform="rotate(-12 87 75)"/><rect x="104" y="70" width="22" height="22" rx="4" transform="rotate(14 115 81)"/></g><path d="M116 20l-10 60" stroke="#2B1A12" stroke-width="6" stroke-linecap="round"/>${n.includes('tonic') ? '<circle cx="90" cy="130" r="4" fill="#fff" opacity=".6"/><circle cx="110" cy="146" r="3" fill="#fff" opacity=".6"/><path d="M128 50q16 -6 22 6" stroke="#E07A1F" stroke-width="6" fill="none" stroke-linecap="round"/>' : ''}</svg>`;
+  const milky = item.milk || /latte|cappuccino|flat|cortado|chocolate|karak|matcha/.test(n);
+  const glass = /cortado|tea|karak/.test(n) && !/matcha/.test(n);
+  if (glass) return `<svg viewBox="0 0 200 200" aria-hidden="true"><ellipse cx="100" cy="164" rx="62" ry="12" fill="#2B1A12" opacity=".12"/><ellipse cx="100" cy="160" rx="56" ry="10" fill="#FFFBF5" stroke="#2B1A12" stroke-width="3"/><path d="M70 64h60l-6 88q-1 6 -7 6H83q-6 0 -7 -6z" fill="#FFFFFF" fill-opacity=".55" stroke="#2B1A12" stroke-width="3"/><path d="M73 84h54l-5 66q-1 5 -6 5H84q-5 0 -6 -5z" fill="${c}"/>${milky ? `<path d="M73 84h54l-1 12q-26 6 -52 0z" fill="${lt}"/>` : ''}<path d="M90 50q-6 -10 2 -20M110 50q-6 -10 2 -20" stroke="#B9A592" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`;
+  const espresso = /espresso/.test(n) && !milky;
+  const w = espresso ? 34 : 50;
+  return `<svg viewBox="0 0 200 200" aria-hidden="true"><ellipse cx="100" cy="160" rx="${w + 30}" ry="14" fill="#FFFBF5" stroke="#2B1A12" stroke-width="3"/><ellipse cx="100" cy="158" rx="${w}" ry="6" fill="#2B1A12" opacity=".12"/><path d="M${100 - w} ${espresso ? 92 : 76}h${2 * w}v${espresso ? 34 : 46}q0 26 -${w} 26q-${w} 0 -${w} -26z" fill="#FFFBF5" stroke="#2B1A12" stroke-width="3"/><path d="M${100 + w} ${espresso ? 100 : 88}q24 0 24 18t-26 18" fill="none" stroke="#2B1A12" stroke-width="6" stroke-linecap="round"/><ellipse cx="100" cy="${espresso ? 92 : 76}" rx="${w}" ry="${espresso ? 8 : 11}" fill="${c}" stroke="#2B1A12" stroke-width="3"/>${milky ? `<path d="M100 ${espresso ? 96 : 84}c-10 -8 -18 -2 -12 4l12 8 12 -8c6 -6 -2 -12 -12 -4z" fill="${lt}"/>` : ''}<path d="M88 ${espresso ? 70 : 54}q-6 -10 2 -20M110 ${espresso ? 70 : 54}q-6 -10 2 -20" stroke="#B9A592" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`;
+}
+const commonsLink = c => 'https://commons.wikimedia.org/wiki/File:' + encodeURIComponent(c.title.replace(/ /g, '_'));
+const creditLine = c => `<a href="${esc(commonsLink(c))}" target="_blank" rel="noopener">${esc(t('photoBy', { a: c.author, l: c.license || 'CC' }))}</a>`;
+function renderCredits() {
+  const rows = MENU.filter(i => i.photo && i.photoCredit);
+  $('#creditRows').innerHTML = rows.length ? `<thead><tr><th>${t('item')}</th><th>${t('photographer')}</th><th>${t('licence')}</th></tr></thead><tbody>` + rows.map(i =>
+    `<tr><td>${esc(nm(i))}</td><td><a href="${esc(commonsLink(i.photoCredit))}" target="_blank" rel="noopener">${esc(i.photoCredit.author)}</a></td><td>${esc(i.photoCredit.license)}</td></tr>`).join('') + '</tbody>'
+    : `<tr><td>${t('noCredits')}</td></tr>`;
+}
+const picHTML = i => i.photo ? `<img src="${esc(i.photo)}" alt="" loading="lazy">` : art(i);
+
+/* ---------- Pricing (mirrors the server; the server has the final say) ---------- */
+function linePrice(l) {
+  const i = BYID.get(l.id); if (!i) return null;
+  const o = CFG.options;
+  const size = i.sizes ? o.sizes.find(s => s.id === l.size) || o.sizes[0] : null;
+  const milk = i.milk ? o.milk.find(m => m.id === l.milk) || o.milk[0] : null;
+  const ex = i.extras ? (l.extras || []).map(id => o.extras.find(x => x.id === id)).filter(Boolean) : [];
+  const unit = i.price + (size ? size.add : 0) + (milk ? milk.add : 0) + ex.reduce((s, x) => s + x.add, 0);
+  const kcal = i.kcal == null ? null : Math.round(i.kcal * (size ? size.kcal : 1) + ex.reduce((s, x) => s + x.kcal, 0));
+  const caf = Math.round((i.caffeine || 0) * (size ? size.caf : 1) + ex.reduce((s, x) => s + x.caf, 0));
+  return { item: i, size, milk, ex, unit, total: unit * l.qty, kcal, caf: i.caffeine == null && !caf ? null : caf };
+}
+const optText = p => [p.size && L(p.size), p.milk && p.milk.id !== 'full' && L(p.milk), ...p.ex.map(L)].filter(Boolean).join(' · ');
+const nutri = (kcal, caf) => [kcal != null ? `${num(kcal)} ${t('kcal')}` : '', caf != null ? `${num(caf)} ${t('caffeine')}` : (kcal != null ? t('noCaf') : '')].filter(Boolean).join(' · ');
+
+/* ---------- Header, language, toast ---------- */
+function toast(msg) { const el = $('#toast'); el.textContent = msg; el.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('show'), 2400); }
+function applyLang() {
+  document.documentElement.lang = LANG; document.documentElement.dir = LANG === 'ar' ? 'rtl' : 'ltr';
+  $$('[data-t]').forEach(el => { el.textContent = t(el.dataset.t); });
+  $$('[data-tp]').forEach(el => { el.placeholder = t(el.dataset.tp); });
+  $('#langBtn').textContent = LANG === 'ar' ? 'English' : 'عربي';
+  $('#langBtn').lang = LANG === 'ar' ? 'en' : 'ar';
+  document.title = t('brandFull');
+}
+$('#langBtn').addEventListener('click', () => { LANG = LANG === 'ar' ? 'en' : 'ar'; store.set('mc_lang', LANG); applyLang(); renderAll(); route(); });
+$('#navToggle').addEventListener('click', e => { const o = $('#nav').classList.toggle('open'); e.currentTarget.setAttribute('aria-expanded', o); });
+$('#nav').addEventListener('click', e => { if (e.target.closest('a')) { $('#nav').classList.remove('open'); $('#navToggle').setAttribute('aria-expanded', 'false'); } });
+
+/* ---------- Cards ---------- */
+function card(i) {
+  const tags = (i.tags || []).filter(x => x === 'signature' || x === 'new').map(x => `<span class="chip ${x === 'signature' ? 'sig' : 'new'}">${t('tag_' + x)}</span>`).join('');
+  return `<button class="card${i.available ? '' : ' out'}" data-item="${i.id}" ${i.available ? '' : 'aria-disabled="true"'}>
+    <div class="pic" style="background:${bgFor(i)}">${picHTML(i)}<div class="tags">${tags}</div></div>
+    <div class="body"><h3>${esc(nm(i))}</h3><p class="desc">${esc(ds(i))}</p>
+      <span class="nutri">${esc(nutri(i.kcal, i.caffeine))}</span>
+      <div class="foot"><span class="price">${money(i.price)}</span>${i.available ? '<span class="add" aria-hidden="true">+</span>' : `<span class="soldout">${t('soldOut')}</span>`}</div></div>
+  </button>`;
+}
+document.addEventListener('click', e => {
+  const c = e.target.closest('[data-item]'); if (!c) return;
+  const i = BYID.get(+c.dataset.item); if (i && i.available) openItem(i);
+});
+
+/* ---------- Home ---------- */
+function renderHome() {
+  const pick = names => names.map(n => MENU.find(i => i.name.startsWith(n))).filter(Boolean);
+  const [a1, a2, a3] = pick(['Saffron & Cardamom', 'Saudi Coffee · dalla', 'Iced Spanish']);
+  $('#heroArt').innerHTML = [a1, a2, a3].map((i, k) => i ? `<div class="a a${k + 1}">${art(i)}</div>` : '').join('');
+  $('#sigCards').innerHTML = MENU.filter(i => i.tags.includes('signature') && i.cat !== 'beans').slice(0, 8).map(card).join('');
+  $('#beanCards').innerHTML = MENU.filter(i => i.cat === 'beans').slice(0, 4).map(card).join('');
+  $('#heroBranches').innerHTML = CFG.branches.map(b => { const o = isOpenNow(b);
+    return `<span class="chip ${o ? 'open' : 'closed'}"><span class="dot"></span>${esc(L(b.city))} · ${o ? t('open') : t('closed')}</span>`; }).join('');
+  $('#homeBranches').innerHTML = $('#visitBranches').innerHTML = CFG.branches.map(branchCard).join('');
+}
+function branchCard(b) {
+  const n = shopNow(), o = isOpenNow(b);
+  const rows = DAYS.map((d, k) => { const h = hoursFor(b, k); return `<tr class="${k === n.dayIndex ? 'today' : ''}"><td>${STR.days[LANG === 'ar' ? 1 : 0][k]}</td><td>${h ? fmtTime(h[0]) + ' – ' + fmtTime(h[1]) : '—'}</td></tr>`; }).join('');
+  const wa = b.whatsapp ? `<a class="btn sm" href="https://wa.me/${esc(b.whatsapp)}" target="_blank" rel="noopener">${t('whatsapp')}</a>` : '';
+  return `<article class="branch">
+    <div style="display:flex;justify-content:space-between;gap:10px;align-items:start"><div><h3>${esc(L(b.city))}</h3><div class="muted">${esc(L(b.name))}</div></div>
+      <span class="chip ${o ? 'open' : 'closed'}"><span class="dot"></span>${o ? t('open') : t('closed')}</span></div>
+    <p class="small muted" style="margin:0">${esc(L(b.addr))}</p>
+    <table class="hours">${rows}</table>
+    <div class="links">${wa}${b.phone ? `<a class="btn alt sm" href="tel:${esc(b.phone.replace(/\s/g, ''))}">${t('call')}</a>` : ''}${b.maps ? `<a class="btn alt sm" href="${esc(b.maps)}" target="_blank" rel="noopener">${t('directions')}</a>` : ''}</div>
+  </article>`;
+}
+
+/* ---------- Menu ---------- */
+function renderCats() {
+  $('#cats').innerHTML = [{ id: 'all', en: STR.all[0], ar: STR.all[1] }, ...CFG.categories]
+    .map(c => `<button data-cat="${c.id}" aria-pressed="${FILTER.cat === c.id}">${esc(L(c))}</button>`).join('');
+}
+$('#cats').addEventListener('click', e => { const b = e.target.closest('[data-cat]'); if (b) location.hash = b.dataset.cat === 'all' ? '#menu' : '#menu/' + b.dataset.cat; });
+$('#search').addEventListener('input', e => { FILTER.q = e.target.value.trim().toLowerCase(); renderMenu(); });
+function renderMenu() {
+  renderCats();
+  const q = FILTER.q;
+  const match = i => !q || [i.name, i.nameAr, i.desc, i.descAr].some(s => (s || '').toLowerCase().includes(q));
+  const cats = CFG.categories.filter(c => FILTER.cat === 'all' || c.id === FILTER.cat);
+  const html = cats.map(c => {
+    const items = MENU.filter(i => i.cat === c.id && match(i));
+    return items.length ? `<h2 class="cat-title" id="cat-${c.id}">${esc(L(c))}</h2><div class="cards">${items.map(card).join('')}</div>` : '';
+  }).join('');
+  $('#menuList').innerHTML = html || `<p class="empty">${t('noResults')}</p>`;
+  const on = $('#cats [aria-pressed=true]'); if (on) on.scrollIntoView({ inline: 'center', block: 'nearest' });
+}
+
+/* ---------- Item dialog ---------- */
+let CUR = null;
+function openItem(i) {
+  CUR = { id: i.id, qty: 1, size: CFG.options.sizes[0].id, milk: CFG.options.milk[0].id, extras: [], note: '' };
+  $('#itemPic').style.background = bgFor(i);
+  $('#itemPic').innerHTML = picHTML(i);
+  $('#itemName').textContent = nm(i);
+  $('#itemDesc').textContent = ds(i);
+  $('#itemCredit').innerHTML = i.photo && i.photoCredit ? creditLine(i.photoCredit) : '';
+  $('#itemNote').value = '';
+  const o = CFG.options, plus = a => a ? `+${money(a)}` : '';
+  const group = (key, list, type) => `<fieldset><legend>${t(key)}</legend><div class="opts">${list.map((x, k) =>
+    `<label class="opt"><input type="${type}" name="${key}" value="${x.id}" ${type === 'radio' && k === 0 ? 'checked' : ''}><span>${esc(L(x))}<small>${plus(x.add)}</small></span></label>`).join('')}</div></fieldset>`;
+  $('#itemOpts').innerHTML = (i.sizes ? group('size', o.sizes, 'radio') : '') + (i.milk ? group('milk', o.milk, 'radio') : '') + (i.extras ? group('extras', o.extras, 'checkbox') : '');
+  updateItem();
+  $('#itemDlg').showModal();
+}
+function updateItem() {
+  const f = $('#itemForm');
+  CUR.size = (f.querySelector('[name=size]:checked') || {}).value || CUR.size;
+  CUR.milk = (f.querySelector('[name=milk]:checked') || {}).value || CUR.milk;
+  CUR.extras = $$('[name=extras]:checked', f).map(x => x.value);
+  const p = linePrice(CUR);
+  $('#itemQty').textContent = CUR.qty;
+  $('#itemAdd').textContent = t('addFor', { p: money(p.total) });
+  $('#itemNutri').textContent = nutri(p.kcal, p.caf) + (CUR.qty > 1 ? ` (${t('each')})` : '');
+}
+$('#itemForm').addEventListener('change', updateItem);
+$('#itemForm').addEventListener('click', e => { const b = e.target.closest('[data-q]'); if (b) { CUR.qty = Math.min(20, Math.max(1, CUR.qty + +b.dataset.q)); updateItem(); } });
+$('#itemDlg').addEventListener('close', () => {
+  if ($('#itemDlg').returnValue !== 'add' || !CUR) return;
+  CUR.note = $('#itemNote').value.trim().slice(0, 100);
+  const key = l => [l.id, l.size, l.milk, [...l.extras].sort().join('+'), l.note].join('|');
+  const same = CART.find(l => key(l) === key(CUR));
+  if (same) same.qty = Math.min(20, same.qty + CUR.qty); else CART.push({ ...CUR });
+  saveCart(); toast(t('added'));
+});
+
+/* ---------- Cart ---------- */
+function saveCart() { CART = CART.filter(l => BYID.has(l.id)); store.set('mc_cart', CART); renderCart(); }
+function cartTotals() {
+  const total = CART.reduce((s, l) => s + (linePrice(l)?.total || 0), 0);
+  return { total, vat: Math.round(total * CFG.vatRate / (100 + CFG.vatRate)), count: CART.reduce((s, l) => s + l.qty, 0) };
+}
+function lineHTML(l, k, editable) {
+  const p = linePrice(l); if (!p) return '';
+  const opt = optText(p);
+  return `<div class="line"><div class="thumb" style="background:${bgFor(p.item)}">${picHTML(p.item)}</div>
+    <div><h4>${esc(nm(p.item))}${editable ? '' : ` × ${l.qty}`}</h4>${opt ? `<div class="o">${esc(opt)}</div>` : ''}${l.note ? `<div class="o">“${esc(l.note)}”</div>` : ''}
+      ${p.item.available ? '' : `<div class="soldout">${t('soldOut')}</div>`}</div>
+    <div class="r"><strong>${money(p.total)}</strong>${editable ? `<div class="qty"><button data-cq="${k}" data-d="-1" aria-label="−">−</button><output>${l.qty}</output><button data-cq="${k}" data-d="1" aria-label="+">+</button></div>` : ''}</div></div>`;
+}
+function totalsHTML() {
+  const { total, vat } = cartTotals();
+  return `<div class="grand"><span>${t('total')}</span><span>${money(total)}</span></div><div class="muted small"><span>${t('vatIncl')}</span><span>${money(vat)}</span></div>`;
+}
+function renderCart() {
+  const { count } = cartTotals();
+  $('#cartCount').hidden = !count; $('#cartCount').textContent = count;
+  $('#cartLines').innerHTML = CART.length ? CART.map((l, k) => lineHTML(l, k, true)).join('')
+    : `<div class="empty"><p>${t('emptyCart')}</p><a class="btn sm" href="#menu" data-close>${t('goMenu')}</a></div>`;
+  $('#cartTotals').innerHTML = CART.length ? totalsHTML() : '';
+  $('#cartTotals').hidden = $('#toCheckout').hidden = !CART.length;
+  if (currentView() === 'checkout') renderCheckout();
+}
+$('#cartBtn').addEventListener('click', () => { renderCart(); $('#cartDlg').showModal(); });
+$('#cartClose').addEventListener('click', () => $('#cartDlg').close());
+$('#cartDlg').addEventListener('click', e => {
+  if (e.target === e.currentTarget || e.target.closest('[data-close],#toCheckout')) { $('#cartDlg').close(); return; }
+  const b = e.target.closest('[data-cq]'); if (!b) return;
+  const l = CART[+b.dataset.cq]; l.qty += +b.dataset.d;
+  if (l.qty < 1) CART.splice(+b.dataset.cq, 1); else l.qty = Math.min(20, l.qty);
+  saveCart();
+});
+
+/* ---------- Checkout ---------- */
+function pickupOptions(b) {
+  const n = shopNow(), out = [];
+  if (b.paused) return out;
+  if (isOpenAt(b, n.dayIndex, n.minutes)) out.push(['asap', t('asap', { m: CFG.prepMinutes })]);
+  const start = Math.ceil((n.minutes + CFG.prepMinutes + 5) / 15) * 15;
+  for (let m = start; m <= n.minutes + 8 * 60; m += 15) {
+    const mm = m % 1440, day = m >= 1440 ? (n.dayIndex + 1) % 7 : n.dayIndex;
+    if (isOpenAt(b, day, mm)) out.push([toHHMM(mm), (m >= 1440 ? t('tomorrow') + ' ' : '') + fmtTime(toHHMM(mm))]);
+  }
+  return out;
+}
+function renderCheckout() {
+  if (!CFG) return;
+  const sel = $('#coBranch'), prev = sel.value || store.get('mc_branch', CFG.branches[0].id);
+  sel.innerHTML = CFG.branches.map(b => `<option value="${b.id}">${esc(branchName(b))} — ${b.paused ? t('paused') : isOpenNow(b) ? t('open') : t('closed')}</option>`).join('');
+  sel.value = CFG.branches.some(b => b.id === prev) ? prev : CFG.branches[0].id;
+  fillTimes();
+  const me = store.get('mc_me', {});
+  if (!$('#coName').value) $('#coName').value = me.name || '';
+  if (!$('#coMobile').value) $('#coMobile').value = me.mobile || '';
+  $('#coLines').innerHTML = CART.length ? CART.map((l, k) => lineHTML(l, k, false)).join('') : `<p class="muted">${t('emptyCart')}</p>`;
+  $('#coTotals').innerHTML = CART.length ? totalsHTML() : '';
+  $('#coSubmit').disabled = !CART.length;
+}
+function fillTimes() {
+  const b = CFG.branches.find(x => x.id === $('#coBranch').value);
+  const opts = pickupOptions(b), prev = $('#coTime').value;
+  $('#coTime').innerHTML = opts.map(([v, l]) => `<option value="${v}">${esc(l)}</option>`).join('');
+  if (opts.some(o => o[0] === prev)) $('#coTime').value = prev;
+  $('#coTime').disabled = !opts.length;
+  $('#coTimeHint').textContent = b.paused ? t('paused') : !opts.length ? t('noSlots') : !isOpenNow(b) ? t('closedPick') : '';
+}
+$('#coBranch').addEventListener('change', () => { store.set('mc_branch', $('#coBranch').value); fillTimes(); });
+const MOBILE = /^(05\d{8}|\+?9665\d{8})$/;
+const cleanMobile = v => v.replace(/[\s-]/g, '').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+$('#checkoutForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const err = $('#coErr'); err.textContent = '';
+  const name = $('#coName').value.trim(), mobile = cleanMobile($('#coMobile').value);
+  if (!CART.length) return err.textContent = t('eEmpty');
+  if (!$('#coTime').value) return err.textContent = t('eTime');
+  if (name.length < 2) { $('#coName').focus(); return err.textContent = t('eName'); }
+  if (!MOBILE.test(mobile)) { $('#coMobile').focus(); return err.textContent = t('eMobile'); }
+  const btn = $('#coSubmit'); btn.disabled = true; btn.textContent = t('sending');
+  try {
+    const r = await fetch('/api/orders', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ branch: $('#coBranch').value, pickup: $('#coTime').value, name, mobile, notes: $('#coNotes').value, lang: LANG, lines: CART }) });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) { err.textContent = d.error || t('eNet'); return; }
+    store.set('mc_me', { name, mobile });
+    const mine = store.get('mc_orders', []).filter(o => o.ref !== d.ref);
+    mine.unshift({ ref: d.ref, token: d.token, at: Date.now(), lines: CART });
+    store.set('mc_orders', mine.slice(0, 5));
+    CART = []; saveCart(); $('#coNotes').value = '';
+    location.hash = `#order/${d.ref}/${d.token}`;
+  } catch { err.textContent = t('eNet'); }
+  finally { btn.disabled = false; btn.textContent = t('placeOrder'); }
+});
+
+/* ---------- Order tracking ---------- */
+let pollT = null;
+async function showOrder(ref, token) {
+  clearTimeout(pollT);
+  const panel = $('#orderPanel');
+  try {
+    const r = await fetch(`/api/orders/${encodeURIComponent(ref)}?t=${encodeURIComponent(token)}`, { cache: 'no-store' });
+    if (!r.ok) { panel.innerHTML = `<h2>${t('orderNotFound')}</h2><a class="btn" href="#menu">${t('goMenu')}</a>`; return; }
+    const o = await r.json();
+    if (currentView() !== 'order') return;
+    const b = CFG.branches.find(x => x.id === o.branch) || {};
+    const flow = ['new', 'preparing', 'ready', 'completed'], at = flow.indexOf(o.status);
+    const steps = o.status === 'cancelled' ? '' : `<div class="tracker">${flow.map((s, k) =>
+      `<div class="tstep ${k < at || o.status === 'completed' ? 'done' : k === at ? 'now' : ''}">${t('st_' + s)}</div>`).join('')}</div>`;
+    const lines = o.lines.map(l => { const opt = [l.size && L(l.size), l.milk && l.milk.id !== 'full' && L(l.milk), ...(l.extras || []).map(L)].filter(Boolean).join(' · ');
+      return `<div class="line" style="grid-template-columns:1fr auto"><div><h4>${l.qty} × ${esc(LANG === 'ar' ? l.nameAr || l.name : l.name)}</h4>${opt ? `<div class="o">${esc(opt)}</div>` : ''}</div><strong>${money(l.total)}</strong></div>`; }).join('');
+    panel.innerHTML = `<p class="eyebrow">${t('orderNo')}</p><div class="big-ref" dir="ltr">${esc(o.ref)}</div>
+      <p class="status-msg">${t('msg_' + o.status)}</p>${steps}
+      <p class="muted">${t('pickupAt')}: <strong>${esc(branchName(b))}</strong> · ${o.pickup === 'asap' ? t('asap', { m: CFG.prepMinutes }) : fmtTime(o.pickup)}</p>
+      <div>${lines}</div><div class="totals" style="padding-inline:0"><div class="grand"><span>${t('total')}</span><span>${money(o.total)}</span></div><div class="muted small"><span>${t('vatIncl')}</span><span>${money(o.vat)}</span></div></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">${b.whatsapp ? `<a class="btn sm" href="https://wa.me/${esc(b.whatsapp)}?text=${encodeURIComponent((LANG === 'ar' ? 'بخصوص الطلب ' : 'About order ') + o.ref)}" target="_blank" rel="noopener">${t('whatsapp')}</a>` : ''}
+        ${b.maps ? `<a class="btn alt sm" href="${esc(b.maps)}" target="_blank" rel="noopener">${t('directions')}</a>` : ''}
+        <button class="btn alt sm" data-again="${esc(o.ref)}">${t('orderAgain')}</button></div>
+      ${['completed', 'cancelled'].includes(o.status) ? '' : `<p class="muted small" style="margin-top:16px">${t('liveNote')}</p>`}`;
+    if (!['completed', 'cancelled'].includes(o.status)) pollT = setTimeout(() => showOrder(ref, token), 8000);
+  } catch { panel.innerHTML = `<p class="err">${t('eNet')}</p>`; pollT = setTimeout(() => showOrder(ref, token), 15000); }
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-again]'); if (!b) return;
+  const o = store.get('mc_orders', []).find(x => x.ref === b.dataset.again);
+  if (o && o.lines) { o.lines.forEach(l => { if (BYID.get(l.id)?.available) CART.push({ ...l }); }); saveCart(); location.hash = '#checkout'; }
+});
+async function updateStrip() {                                // banner for an order still in progress
+  const mine = store.get('mc_orders', []).filter(o => Date.now() - o.at < 12 * 3600 * 1000);
+  const strip = $('#trackStrip');
+  for (const o of mine) {
+    try {
+      const r = await fetch(`/api/orders/${encodeURIComponent(o.ref)}?t=${encodeURIComponent(o.token)}`, { cache: 'no-store' });
+      if (!r.ok) continue;
+      const d = await r.json();
+      if (['new', 'preparing', 'ready'].includes(d.status)) {
+        $('#trackStripBody').innerHTML = `<span>${esc(t('activeOrder', { r: d.ref, s: t('st_' + d.status) }))}</span><a href="#order/${esc(o.ref)}/${esc(o.token)}">${t('track')} →</a>`;
+        strip.hidden = currentView() === 'order'; return;
+      }
+    } catch {}
+  }
+  strip.hidden = true;
+}
+
+/* ---------- Booking ---------- */
+let BK_TYPE = 'table';
+$$('#bookForm .seg button').forEach(b => b.addEventListener('click', () => {
+  BK_TYPE = b.dataset.type;
+  $$('#bookForm .seg button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  const g = $('#bkGuests'); g.min = BK_TYPE === 'event' ? 10 : 1; g.max = BK_TYPE === 'event' ? 300 : 12;
+  g.value = BK_TYPE === 'event' ? Math.max(10, +g.value || 10) : Math.min(12, +g.value || 2);
+}));
+function renderBook() {
+  const sel = $('#bkBranch'), prev = sel.value;
+  sel.innerHTML = CFG.branches.map(b => `<option value="${b.id}">${esc(branchName(b))}</option>`).join('');
+  if (prev) sel.value = prev;
+  const n = shopNow(); $('#bkDate').min = n.date;
+  const max = new Date(n.date + 'T12:00:00Z'); max.setUTCDate(max.getUTCDate() + 90); $('#bkDate').max = max.toISOString().slice(0, 10);
+  if (!$('#bkDate').value) $('#bkDate').value = n.date;
+  const me = store.get('mc_me', {});
+  if (!$('#bkName').value) $('#bkName').value = me.name || '';
+  if (!$('#bkMobile').value) $('#bkMobile').value = me.mobile || '';
+  fillBookTimes();
+}
+function fillBookTimes() {
+  const b = CFG.branches.find(x => x.id === $('#bkBranch').value), date = $('#bkDate').value, prev = $('#bkTime').value;
+  if (!b || !date) return;
+  const d = new Date(date + 'T12:00:00Z').getUTCDay(), n = shopNow(), opts = [];
+  for (let m = 0; m < 1440; m += 30) {
+    if (!isOpenAt(b, d, m)) continue;
+    if (date === n.date && m < n.minutes + 30) continue;
+    opts.push(m);
+  }
+  const h = hoursFor(b, d), o = h ? toMin(h[0]) : 0;           // list from opening time, then after-midnight slots
+  opts.sort((a, z) => ((a - o + 1440) % 1440) - ((z - o + 1440) % 1440));
+  $('#bkTime').innerHTML = opts.length ? opts.map(m => `<option value="${toHHMM(m)}">${fmtTime(toHHMM(m))}</option>`).join('') : `<option value="">${t('bkClosed')}</option>`;
+  if (opts.some(m => toHHMM(m) === prev)) $('#bkTime').value = prev;
+}
+$('#bkBranch').addEventListener('change', fillBookTimes);
+$('#bkDate').addEventListener('change', fillBookTimes);
+$('#bookForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const err = $('#bkErr'); err.textContent = ''; err.style.color = '';
+  const name = $('#bkName').value.trim(), mobile = cleanMobile($('#bkMobile').value), guests = +$('#bkGuests').value;
+  if (!$('#bkDate').value || !$('#bkTime').value) return err.textContent = t('eDate');
+  if (BK_TYPE === 'table' && !(guests >= 1 && guests <= 12)) return err.textContent = t('eGuestsT');
+  if (BK_TYPE === 'event' && !(guests >= 10)) return err.textContent = t('eGuestsE');
+  if (name.length < 2) return err.textContent = t('eName');
+  if (!MOBILE.test(mobile)) return err.textContent = t('eMobile');
+  const btn = $('#bkSubmit'); btn.disabled = true; btn.textContent = t('sending');
+  try {
+    const r = await fetch('/api/bookings', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ type: BK_TYPE, branch: $('#bkBranch').value, date: $('#bkDate').value, time: $('#bkTime').value, guests, name, mobile, message: $('#bkMsg').value, lang: LANG }) });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) { err.textContent = d.error || t('eNet'); return; }
+    store.set('mc_me', { name, mobile });
+    err.style.color = 'var(--leaf)'; err.textContent = t('bkDone', { r: d.ref }); $('#bkMsg').value = '';
+  } catch { err.textContent = t('eNet'); }
+  finally { btn.disabled = false; btn.textContent = t('sendBooking'); }
+});
+
+/* ---------- Footer ---------- */
+function renderFooter() {
+  $('#footBranches').innerHTML = CFG.branches.map(b => `<div>${esc(branchName(b))}</div>`).join('');
+  $('#footContact').innerHTML = [
+    CFG.unifiedNumber && `<div>${t('unified')}: <a href="tel:${esc(CFG.unifiedNumber.replace(/\s/g, ''))}" dir="ltr">${esc(CFG.unifiedNumber)}</a></div>`,
+    CFG.email && `<div><a href="mailto:${esc(CFG.email)}">${esc(CFG.email)}</a></div>`,
+    CFG.instagram && `<div><a href="https://instagram.com/${esc(CFG.instagram)}" target="_blank" rel="noopener">@${esc(CFG.instagram)}</a></div>`
+  ].filter(Boolean).join('');
+  $('#footLegal').textContent = [`© ${new Date().getFullYear()} ${t('brandFull')}`, CFG.cr && `${t('cr')} ${CFG.cr}`, CFG.vat && `${t('vat')} ${CFG.vat}`].filter(Boolean).join(' · ');
+}
+
+/* ---------- Router ---------- */
+const VIEWS = ['home', 'menu', 'checkout', 'order', 'book', 'visit', 'credits'];
+const currentView = () => { const v = location.hash.slice(1).split('/')[0]; return VIEWS.includes(v) ? v : 'home'; };
+function route() {
+  if (!CFG) return;
+  const [, a, b] = location.hash.slice(1).split('/');
+  const view = currentView();
+  $$('.view').forEach(s => { s.hidden = s.dataset.view !== view; });
+  $$('nav.main a').forEach(x => {
+    const h = x.getAttribute('href').slice(1), cur = h === location.hash.slice(1) || (h === 'menu' && view === 'menu' && !a);
+    if (cur) x.setAttribute('aria-current', 'page'); else x.removeAttribute('aria-current');
+  });
+  clearTimeout(pollT);
+  if (view === 'menu') { FILTER.cat = CFG.categories.some(c => c.id === a) ? a : 'all'; renderMenu(); }
+  if (view === 'checkout') renderCheckout();
+  if (view === 'order' && a && b) { $('#orderPanel').innerHTML = '<p class="muted">…</p>'; showOrder(decodeURIComponent(a), decodeURIComponent(b)); }
+  if (view === 'book') renderBook();
+  if (view === 'credits') renderCredits();
+  window.scrollTo({ top: 0, behavior: 'instant' });
+  updateStrip();
+}
+window.addEventListener('hashchange', route);
+
+function renderAll() { renderHome(); renderFooter(); renderCart(); }
+
+(async function boot() {
+  applyLang();
+  try {
+    const [c, m] = await Promise.all([fetch('/api/config'), fetch('/api/menu')]);
+    if (!c.ok || !m.ok) throw new Error();
+    CFG = await c.json(); MENU = await m.json();
+  } catch {
+    $('#main').innerHTML = `<div class="wrap" style="padding:80px 0"><p class="notice">${t('offline')}</p></div>`; return;
+  }
+  BYID = new Map(MENU.map(i => [i.id, i]));
+  CART = CART.filter(l => BYID.has(l.id));
+  renderAll(); route();
+  setInterval(() => { if (currentView() === 'home') renderHome(); }, 60000);   // keep "open now" fresh
+})();
+</script>
+</body>
+</html>

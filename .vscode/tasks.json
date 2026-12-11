@@ -1,0 +1,9 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    { "label": "Install packages", "type": "shell", "command": "npm install", "problemMatcher": [] },
+    { "label": "Start (auto-restart)", "type": "shell", "command": "npm run dev", "isBackground": true, "problemMatcher": [] },
+    { "label": "Reset sample menu", "type": "shell", "command": "npm run seed:reset", "problemMatcher": [] },
+    { "label": "Smoke test", "type": "shell", "command": "npm run check", "problemMatcher": [] }
+  ]
+}

@@ -1,0 +1,33 @@
+### Try the API from VS Code (install the "REST Client" extension, then click "Send Request")
+@base = http://localhost:3000
+
+### Public settings + which branches are open now
+GET {{base}}/api/config
+
+### Full menu
+GET {{base}}/api/menu
+
+### Place a pickup order (item ids come from /api/menu)
+POST {{base}}/api/orders
+Content-Type: application/json
+
+{ "branch": "ruh", "name": "Test Customer", "mobile": "0551234567", "pickup": "asap",
+  "lines": [ { "id": 6, "qty": 1, "size": "m", "milk": "oat", "extras": ["vanilla"] } ] }
+
+### Track an order (use the ref and token returned above)
+GET {{base}}/api/orders/M-1234?t=TOKEN
+
+### Book a table
+POST {{base}}/api/bookings
+Content-Type: application/json
+
+{ "type": "table", "branch": "jed", "name": "Test", "mobile": "0551234567", "date": "2026-12-01", "time": "20:00", "guests": 4 }
+
+### Admin login (password from .env)
+POST {{base}}/api/admin/login
+Content-Type: application/json
+
+{ "user": "admin", "password": "change-me-please-123" }
+
+### Live orders board (needs login above)
+GET {{base}}/api/admin/orders?view=board
